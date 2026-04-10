@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>연말정산 도우미</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="header-brand">
+                <span class="header-icon">💰</span>
+                <div>
+                    <h1 class="header-title">연말정산 도우미</h1>
+                    <p class="header-sub" id="welcomeMsg">설정에서 이름을 입력하세요</p>
+                </div>
+            </div>
+            <button class="btn-icon" id="settingsBtn">⚙️ 설정</button>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <button class="nav-item active" data-tab="dashboard">🏠 홈</button>
+        <button class="nav-item" data-tab="salary">💵 월급</button>
+        <button class="nav-item" data-tab="expenses">🧾 지출</button>
+        <button class="nav-item" data-tab="tax">📊 연말정산</button>
+    </nav>
+
+    <main class="main-content">
+
+        <!-- ===== 홈 탭 ===== -->
+        <section id="tab-dashboard" class="tab active">
+
+            <!-- 환급/납부 예상 -->
+            <div class="card card-hero">
+                <div class="card-label" id="heroYear">연도 설정 필요</div>
+                <div class="refund-amount" id="heroRefund">-</div>
+                <div class="refund-bar-wrap">
+                    <div class="refund-bar-track">
+                        <div class="refund-bar-fill" id="refundBar"></div>
+                        <div class="refund-bar-center"></div>
+                    </div>
+                    <div class="refund-bar-labels">
+                        <span>◀ 납부</span>
+                        <span>환급 ▶</span>
+                    </div>
+                </div>
+                <div class="refund-hint" id="refundHint"></div>
+            </div>
+
+            <!-- 카드 전략 알리미 (핵심 기능) -->
+            <div class="card card-advisor" id="advisorCard">
+                <div class="advisor-header">
+                    <span class="advisor-icon" id="advisorIcon">💳</span>
+                    <div class="advisor-title" id="advisorTitle">카드 사용 전략</div>
+                </div>
+                <div id="advisorContent">
+                    <p class="empty-state">설정에서 연봉을 입력하면 맞춤 전략을 알려드릴게요</p>
+                </div>
+            </div>
+
+            <!-- 요약 스탯 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">이번 달 실수령액</div>
+                    <div class="stat-value" id="statNet">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">올해 총 지출</div>
+                    <div class="stat-value" id="statExpense">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">카드 기준 달성률</div>
+                    <div class="stat-value" id="statCard">-</div>
+                </div>
+            </div>
+
+            <!-- 절세 팁 -->
+            <div class="card card-tip">
+                <div class="tip-icon">💡</div>
+                <div>
+                    <div class="tip-title">오늘의 절세 팁</div>
+                    <div class="tip-text" id="dailyTip">월급과 지출을 입력하면 맞춤 팁을 드릴게요!</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===== 월급 탭 ===== -->
+        <section id="tab-salary" class="tab">
+
+            <div class="card">
+                <div class="card-title">월급 입력</div>
+
+                <div class="form-group">
+                    <label class="form-label">연/월 선택</label>
+                    <input type="month" class="form-input" id="salaryMonth">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">세전 월급 <span class="unit-badge">만원 단위</span></label>
+                    <div class="amount-input-wrap">
+                        <input type="number" class="form-input" id="salaryGross" placeholder="예: 350">
+                        <span class="amount-suffix">만원</span>
+                    </div>
+                    <div class="amount-preview" id="salaryGrossPreview"></div>
+                    <div class="chips-row" id="salaryChips">
+                        <button class="chip" data-target="salaryGross" data-val="250">250만</button>
+                        <button class="chip" data-target="salaryGross" data-val="300">300만</button>
+                        <button class="chip" data-target="salaryGross" data-val="350">350만</button>
+                        <button class="chip" data-target="salaryGross" data-val="400">400만</button>
+                        <button class="chip" data-target="salaryGross" data-val="450">450만</button>
+                        <button class="chip" data-target="salaryGross" data-val="500">500만</button>
+                        <button class="chip" data-target="salaryGross" data-val="600">600만</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="btnAddSalary">계산 및 저장</button>
+            </div>
+
+            <!-- 실수령액 상세 (저장 후 표시) -->
+            <div class="card" id="salaryBreakdownCard" style="display:none">
+                <div class="card-title">📋 실수령액 상세 내역</div>
+                <div id="salaryBreakdown"></div>
+
+                <!-- 직접 수정 섹션 -->
+                <div class="override-section">
+                    <button class="override-toggle-btn" id="overrideToggleBtn">
+                        📝 급여명세서와 금액이 다른 경우 직접 수정 ▼
+                    </button>
+                    <div id="overrideFields" class="override-fields" style="display:none">
+                        <p class="override-desc">실제 급여명세서의 공제액을 입력하면 더 정확하게 계산됩니다.</p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">국민연금 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_pension" placeholder="자동 계산됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">건강보험 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_health" placeholder="자동 계산됨">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">장기요양보험 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_longterm" placeholder="자동 계산됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">고용보험 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_employ" placeholder="자동 계산됨">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">소득세 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_incometax" placeholder="자동 계산됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">지방소득세 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_localtax" placeholder="자동 계산됨">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:8px">
+                            <button class="btn btn-primary" style="flex:2" id="btnApplyOverride">수정값 적용</button>
+                            <button class="btn btn-secondary" style="flex:1" id="btnResetOverride">초기화</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 월급 내역 -->
+            <div class="card">
+                <div class="card-title">월급 내역</div>
+                <div id="salaryHistory"><p class="empty-state">월급을 입력해주세요</p></div>
+            </div>
+
+        </section>
+
+        <!-- ===== 지출 탭 ===== -->
+        <section id="tab-expenses" class="tab">
+
+            <!-- 연도·모드 배너 -->
+            <div class="year-mode-banner" id="yearModeBanner"></div>
+
+            <!-- ══════ 현재 연도: 월별 입력 모드 ══════ -->
+            <div id="monthlyBulkSection" style="display:none">
+
+                <div class="card">
+                    <div class="card-title">📅 월 선택</div>
+                    <p class="card-desc">카드 명세서를 확인 후 해당 월을 누르고 금액을 입력하세요.</p>
+                    <div class="month-grid" id="monthGrid"></div>
+                </div>
+
+                <!-- 선택된 월 입력 폼 -->
+                <div class="card" id="monthlyFormCard" style="display:none">
+                    <div class="card-title" id="selectedMonthTitle">월을 선택하세요</div>
+                    <p class="card-desc">카드 명세서의 합계 금액을 항목별로 입력하세요. <br>없는 항목은 0 또는 비워두셔도 됩니다.</p>
+
+                    <div class="bulk-grid">
+                        <div class="bulk-field">
+                            <label>💳 신용카드 <span class="rate-badge">15%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_credit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>💳 체크카드·현금 <span class="rate-badge">30%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_debit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🏪 전통시장 <span class="rate-badge">40%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_market" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🚌 대중교통 <span class="rate-badge">40%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_transit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🎭 문화·도서·공연 <span class="rate-badge">30%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_culture" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🏥 의료비</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_medical" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>📚 교육비</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_education" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🛡️ 보험료·기부금</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="bi_insurance" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btnSaveMonthly">💾 저장</button>
+                </div>
+
+                <!-- 월별 입력 현황 -->
+                <div class="card" id="monthlyHistoryCard">
+                    <div class="card-title">월별 입력 현황</div>
+                    <div id="monthlyHistory"><p class="empty-state">입력된 월이 없습니다</p></div>
+                </div>
+
+            </div>
+
+            <!-- ══════ 과거 연도: 연간 합산 입력 모드 ══════ -->
+            <div id="annualBulkSection" style="display:none">
+
+                <div class="card">
+                    <div class="card-title">📊 <span id="annualYearLabel"></span> 연간 합산 입력</div>
+                    <p class="card-desc">카드사 연간 이용내역서 또는 홈택스에서 확인한 연간 총액을 입력하세요.<br>신용카드·체크카드는 반드시 입력, 나머지는 해당되는 항목만 입력하세요.</p>
+
+                    <div class="bulk-grid">
+                        <div class="bulk-field">
+                            <label>💳 신용카드 연간 <span class="rate-badge">15%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_credit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>💳 체크카드·현금 연간 <span class="rate-badge">30%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_debit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🏪 전통시장 연간 <span class="rate-badge">40%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_market" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🚌 대중교통 연간 <span class="rate-badge">40%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_transit" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🎭 문화·도서·공연 연간 <span class="rate-badge">30%</span></label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_culture" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🏥 의료비 연간</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_medical" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>📚 교육비 연간</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_education" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                        <div class="bulk-field">
+                            <label>🛡️ 보험료·기부금 연간</label>
+                            <div class="amount-input-wrap">
+                                <input type="number" class="form-input" id="ai_insurance" placeholder="0">
+                                <span class="amount-suffix">만원</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btnSaveAnnual">저장</button>
+                </div>
+
+            </div>
+
+            <!-- ══════ 공통: 카드 현황 & 카테고리 요약 ══════ -->
+            <div class="card">
+                <div class="card-title">💳 카드 공제 현황</div>
+                <div id="cardUsageContent"><p class="empty-state">지출을 입력하면 분석해드릴게요</p></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">카테고리별 요약</div>
+                <div id="expenseSummary"><p class="empty-state">지출 내역이 없습니다</p></div>
+            </div>
+
+        </section>
+
+        <!-- ===== 연말정산 탭 ===== -->
+        <section id="tab-tax" class="tab">
+
+            <div class="card">
+                <div class="card-title">📥 추가 공제 항목</div>
+                <p class="card-desc">의료비·교육비·보험료·카드지출은 지출 탭에서 자동 반영됩니다.<br>아래 항목만 직접 입력하세요.</p>
+
+                <div class="form-group">
+                    <label class="form-label">연금저축 납입액 <span class="unit-badge">만원 단위</span></label>
+                    <div class="amount-input-wrap">
+                        <input type="number" class="form-input" id="taxPension" placeholder="예: 400 (최대 400만원)">
+                        <span class="amount-suffix">만원</span>
+                    </div>
+                    <div class="amount-preview" id="taxPensionPreview"></div>
+                    <div class="chips-row">
+                        <button class="chip" data-target="taxPension" data-val="100">100만</button>
+                        <button class="chip" data-target="taxPension" data-val="200">200만</button>
+                        <button class="chip" data-target="taxPension" data-val="300">300만</button>
+                        <button class="chip" data-target="taxPension" data-val="400">400만 (최대)</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">IRP 납입액 <span class="unit-badge">만원 단위</span> <span class="label-hint">(연금저축 포함 최대 700만원)</span></label>
+                    <div class="amount-input-wrap">
+                        <input type="number" class="form-input" id="taxIRP" placeholder="예: 300">
+                        <span class="amount-suffix">만원</span>
+                    </div>
+                    <div class="amount-preview" id="taxIRPPreview"></div>
+                    <div class="chips-row">
+                        <button class="chip" data-target="taxIRP" data-val="100">100만</button>
+                        <button class="chip" data-target="taxIRP" data-val="200">200만</button>
+                        <button class="chip" data-target="taxIRP" data-val="300">300만</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="btnCalcTax">🧮 연말정산 계산하기</button>
+            </div>
+
+            <div id="taxResultSection" style="display:none">
+
+                <div class="card card-result">
+                    <div class="card-title">🎯 연말정산 최종 결과</div>
+                    <div id="taxResultMain"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📋 공제 항목 상세</div>
+                    <div id="taxDeductionDetail"></div>
+                </div>
+
+                <div class="card card-advice">
+                    <div class="card-title">💡 맞춤 절세 조언</div>
+                    <div id="taxAdvice"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ===== 설정 모달 ===== -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ 기본 설정</h2>
+                <button class="btn-close" id="closeSettings">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">이름</label>
+                    <input type="text" class="form-input" id="setName" placeholder="예: 홍길동">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">세전 연봉 <span class="unit-badge">만원 단위</span></label>
+                    <div class="amount-input-wrap">
+                        <input type="number" class="form-input" id="setAnnual" placeholder="예: 5000">
+                        <span class="amount-suffix">만원</span>
+                    </div>
+                    <div class="amount-preview" id="setAnnualPreview"></div>
+                    <div class="chips-row">
+                        <button class="chip" data-target="setAnnual" data-val="3000">3천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="3500">3.5천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="4000">4천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="4500">4.5천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="5000">5천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="6000">6천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="7000">7천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="8000">8천만</button>
+                        <button class="chip" data-target="setAnnual" data-val="10000">1억</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">부양가족 수 <span class="label-hint">(본인 포함)</span></label>
+                    <input type="number" class="form-input" id="setDependents" min="1" max="10" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">계산 연도</label>
+                    <select class="form-input" id="setYear">
+                        <option value="2026">2026년</option>
+                        <option value="2025">2025년</option>
+                        <option value="2024">2024년</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelSettings">취소</button>
+                <button class="btn btn-primary" id="saveSettings">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

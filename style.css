@@ -1,0 +1,812 @@
+/* ======================================
+   연말정산 도우미 - 스타일시트
+   아버님 맞춤: 큰 글씨 + 직관적 디자인
+====================================== */
+
+:root {
+    --primary:    #1a3a5c;
+    --primary-lt: #2d5a8e;
+    --accent:     #f59e0b;
+    --success:    #10b981;
+    --danger:     #ef4444;
+    --warning:    #f59e0b;
+    --bg:         #f0f4f8;
+    --card:       #ffffff;
+    --text:       #1e293b;
+    --muted:      #64748b;
+    --border:     #e2e8f0;
+    --radius:     14px;
+    --shadow:     0 2px 12px rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ---- Header ---- */
+.site-header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+.header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-icon  { font-size: 2.2rem; line-height: 1; }
+.header-title { font-size: 1.45rem; font-weight: 900; line-height: 1.2; }
+.header-sub   { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+.btn-icon {
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+}
+.btn-icon:hover { background: rgba(255,255,255,0.28); }
+
+/* ---- Nav ---- */
+.main-nav {
+    background: var(--primary-lt);
+    display: flex;
+    position: sticky;
+    top: 70px;
+    z-index: 199;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.nav-item {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: rgba(255,255,255,0.65);
+    padding: 14px 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+.nav-item:hover  { color: rgba(255,255,255,0.9); }
+.nav-item.active { color: #fff; border-bottom-color: var(--accent); background: rgba(255,255,255,0.1); }
+
+/* ---- Main ---- */
+.main-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 50px;
+}
+
+/* ---- Tabs ---- */
+.tab        { display: none; }
+.tab.active { display: block; }
+
+/* ---- Cards ---- */
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+}
+.card-hero {
+    background: linear-gradient(135deg, #1a3a5c 0%, #2d5a8e 100%);
+    color: white;
+}
+.card-tip {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+.card-result { border: 2.5px solid var(--success); }
+.card-advice { background: #f0fdf4; border: 1px solid #86efac; }
+
+/* ---- Advisor Card (핵심 기능) ---- */
+.card-advisor {
+    border: 2.5px solid var(--primary-lt);
+    background: #f8faff;
+}
+.advisor-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.advisor-icon  { font-size: 1.6rem; }
+.advisor-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+
+/* Advisor Status Blocks */
+.adv-status {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+.adv-status.not-reached {
+    background: #fff7ed;
+    border: 1.5px solid #fed7aa;
+}
+.adv-status.reached {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+}
+.adv-status.near-limit {
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+}
+.adv-status-title {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+.adv-status.not-reached .adv-status-title { color: #c2410c; }
+.adv-status.reached .adv-status-title     { color: #065f46; }
+.adv-status.near-limit .adv-status-title  { color: #1e40af; }
+
+.adv-progress-bar {
+    height: 18px;
+    background: #e2e8f0;
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+    position: relative;
+}
+.adv-progress-fill {
+    height: 100%;
+    border-radius: 9px;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: white;
+    min-width: 0;
+    position: relative;
+}
+.adv-progress-fill.blue   { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.adv-progress-fill.green  { background: linear-gradient(90deg, #10b981, #059669); }
+.adv-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.adv-amount-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.adv-amount-box {
+    flex: 1;
+    min-width: 120px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+}
+.adv-amount-box .lbl { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+.adv-amount-box .val { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+.adv-amount-box .val.orange { color: #ea580c; }
+.adv-amount-box .val.green  { color: var(--success); }
+
+.adv-tips { margin-top: 10px; }
+.adv-tip-item {
+    display: flex;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.adv-tip-item:last-child { border-bottom: none; }
+.adv-tip-item .ico { flex-shrink: 0; }
+
+.adv-monthly-guide {
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+.adv-monthly-guide strong { font-size: 1.05rem; }
+
+/* ---- Cards misc ---- */
+.card-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 14px; }
+.card-hero .card-title { color: rgba(255,255,255,0.85); }
+.card-label { font-size: 0.85rem; opacity: 0.8; margin-bottom: 6px; }
+.card-desc  { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; line-height: 1.7; }
+
+/* ---- Hero Refund ---- */
+.refund-amount {
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+.refund-bar-wrap { margin-bottom: 10px; }
+.refund-bar-track {
+    height: 22px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 11px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+.refund-bar-fill {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 11px;
+    transition: all 0.5s ease;
+}
+.refund-bar-fill.is-refund  { left: 50%; background: #34d399; }
+.refund-bar-fill.is-payment { right: 50%; background: #f87171; }
+.refund-bar-center {
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    width: 3px;
+    background: rgba(255,255,255,0.6);
+    transform: translateX(-50%);
+}
+.refund-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+.refund-hint { font-size: 0.92rem; opacity: 0.88; font-weight: 500; margin-top: 8px; }
+
+/* ---- Stats ---- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 10px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+.stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.stat-value { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+
+/* ---- Tip ---- */
+.tip-icon  { font-size: 2rem; flex-shrink: 0; margin-top: 2px; }
+.tip-title { font-weight: 700; color: #92400e; margin-bottom: 4px; }
+.tip-text  { color: #78350f; font-size: 0.92rem; line-height: 1.65; }
+
+/* ---- Forms ---- */
+.form-group   { margin-bottom: 18px; }
+.form-label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+.form-label-sm {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+.form-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+}
+.form-input:focus { outline: none; border-color: var(--primary); }
+.form-input-sm    { padding: 10px 13px; font-size: 0.92rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* 만원 단위 입력 */
+.amount-input-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+}
+.amount-input-wrap .form-input {
+    border-radius: 8px 0 0 8px;
+    border-right: none;
+    flex: 1;
+}
+.amount-suffix {
+    background: #e8f0f8;
+    border: 2px solid var(--border);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    padding: 0 14px;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+.amount-preview {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 5px;
+    min-height: 18px;
+    font-weight: 600;
+}
+.unit-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.label-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 6px;
+}
+
+/* 빠른 입력 칩 */
+.chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+.chip {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: var(--primary-lt);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.chip:hover  { background: var(--primary); color: white; border-color: var(--primary); }
+.chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* ---- Buttons ---- */
+.btn {
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+.btn-primary   { background: var(--primary); color: white; width: 100%; }
+.btn-primary:hover  { background: var(--primary-lt); }
+.btn-secondary { background: #e2e8f0; color: var(--text); }
+.btn-secondary:hover { background: #cbd5e1; }
+.btn-del {
+    background: none; border: none; color: var(--danger);
+    cursor: pointer; font-size: 0.82rem; padding: 4px 8px;
+    border-radius: 4px; font-family: inherit;
+}
+.btn-del:hover { background: #fee2e2; }
+
+/* ---- Salary Breakdown ---- */
+.bk-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+}
+.bk-row:last-child      { border-bottom: none; }
+.bk-row.bk-deduct .bk-val { color: var(--danger); }
+.bk-row.bk-total {
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--success);
+    padding-top: 16px;
+    border-top: 2.5px solid var(--primary);
+    border-bottom: none;
+    margin-top: 4px;
+}
+.bk-label { color: var(--muted); }
+.bk-val   { font-weight: 700; }
+.bk-val.overridden { color: #7c3aed; }
+.bk-override-badge {
+    font-size: 0.72rem;
+    background: #ede9fe;
+    color: #5b21b6;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-weight: 700;
+}
+
+/* ---- Manual Override ---- */
+.override-section { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+.override-toggle-btn {
+    background: none;
+    border: none;
+    color: var(--primary-lt);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.override-toggle-btn:hover { color: var(--primary); }
+.override-fields {
+    margin-top: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+.override-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.55;
+}
+
+/* ---- Salary History ---- */
+.salary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+.salary-row:last-child { border-bottom: none; }
+.salary-month   { font-weight: 700; font-size: 1.05rem; }
+.salary-gross   { font-size: 0.85rem; color: var(--muted); }
+.salary-net     { font-size: 1.2rem; font-weight: 800; color: var(--success); }
+.salary-right   { text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+
+/* ---- Expense Items ---- */
+.exp-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+.exp-item:last-child { border-bottom: none; }
+.exp-info  { flex: 1; min-width: 0; }
+.exp-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.exp-amount { font-size: 1rem; font-weight: 800; }
+.exp-date   { font-size: 0.78rem; color: var(--muted); }
+.exp-memo   { font-size: 0.85rem; color: var(--muted); }
+
+.badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.badge-credit    { background: #dbeafe; color: #1e40af; }
+.badge-debit     { background: #d1fae5; color: #065f46; }
+.badge-market    { background: #fef3c7; color: #92400e; }
+.badge-transit   { background: #e0e7ff; color: #3730a3; }
+.badge-culture   { background: #fdf4ff; color: #7e22ce; }
+.badge-medical   { background: #fee2e2; color: #991b1b; }
+.badge-education { background: #ede9fe; color: #4c1d95; }
+.badge-insurance { background: #f1f5f9; color: #334155; }
+.badge-donation  { background: #fce7f3; color: #831843; }
+.badge-other     { background: #f8fafc; color: #475569; }
+
+/* ---- Expense Summary ---- */
+.sum-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+}
+.sum-item:last-child { border-bottom: none; }
+.sum-icon   { font-size: 1.4rem; width: 32px; text-align: center; flex-shrink: 0; }
+.sum-body   { flex: 1; }
+.sum-name   { font-weight: 700; font-size: 0.92rem; }
+.sum-bar-track { height: 6px; background: var(--border); border-radius: 3px; margin-top: 5px; }
+.sum-bar-fill  { height: 100%; border-radius: 3px; background: var(--primary-lt); }
+.sum-amount    { font-weight: 800; color: var(--primary); min-width: 85px; text-align: right; font-size: 0.95rem; }
+
+/* ---- Card Usage ---- */
+.usage-desc     { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+.usage-lbl-row  { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+.usage-track {
+    height: 24px;
+    background: #e2e8f0;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+.usage-credit-fill {
+    height: 100%;
+    background: #3b82f6;
+    position: absolute; top: 0; left: 0;
+    display: flex; align-items: center; padding-left: 10px;
+    font-size: 0.75rem; font-weight: 700; color: white;
+    transition: width 0.4s; border-radius: 12px 0 0 12px;
+}
+.usage-debit-fill {
+    height: 100%;
+    background: #10b981;
+    position: absolute; top: 0;
+    display: flex; align-items: center; padding-left: 6px;
+    font-size: 0.75rem; font-weight: 700; color: white;
+    transition: width 0.4s;
+}
+.usage-market-fill {
+    height: 100%;
+    background: #f59e0b;
+    position: absolute; top: 0;
+    transition: width 0.4s;
+}
+.usage-msg {
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.55;
+    margin-top: 6px;
+}
+.usage-msg.warn    { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+.usage-msg.ok      { background: #f0fdf4; color: #065f46; border: 1px solid #86efac; }
+.usage-msg.great   { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+
+/* ---- Filter ---- */
+.filter-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.filter-row .form-input { flex: 1; width: auto; }
+
+/* ---- Tax Result ---- */
+.tax-big         { text-align: center; padding: 18px 0 22px; }
+.tax-big-label   { font-size: 0.95rem; color: var(--muted); margin-bottom: 10px; }
+.tax-big-amount  { font-size: 3rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 8px; }
+.tax-big-amount.refund  { color: var(--success); }
+.tax-big-amount.payment { color: var(--danger); }
+.tax-big-sub { font-size: 0.88rem; color: var(--muted); }
+
+.td-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.93rem;
+}
+.td-row:last-child { border-bottom: none; }
+.td-row.td-head {
+    font-size: 0.8rem; font-weight: 700;
+    color: white; background: var(--primary);
+    padding: 7px 12px; border-radius: 6px;
+    margin: 12px 0 4px; border-bottom: none;
+}
+.td-row.td-subtotal {
+    font-weight: 800; font-size: 1rem; color: var(--primary);
+    background: #f8fafc; padding: 11px 14px;
+    border-radius: 8px; margin: 6px 0; border-bottom: none;
+}
+.td-label { color: var(--muted); }
+.td-val   { font-weight: 700; }
+.td-val.minus { color: var(--danger); }
+.td-val.plus  { color: var(--success); }
+
+/* ---- Advice ---- */
+.adv-item {
+    display: flex; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #bbf7d0;
+    font-size: 0.92rem; line-height: 1.65;
+}
+.adv-item:last-child { border-bottom: none; }
+.adv-item .adv-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+
+/* ---- Modal ---- */
+.modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+    background: white;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}
+.modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: white;
+    z-index: 1;
+}
+.modal-header h2 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+.btn-close {
+    background: none; border: none; font-size: 1.2rem;
+    cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 4px;
+}
+.btn-close:hover { background: var(--border); }
+.modal-body   { padding: 22px 24px; }
+.modal-footer {
+    display: flex; gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+}
+.modal-footer .btn { flex: 1; }
+
+/* ---- Utilities ---- */
+.empty-state { text-align: center; color: var(--muted); padding: 28px; font-size: 0.95rem; }
+
+/* ======================================
+   지출 탭 — 월별/연간 입력 모드
+====================================== */
+
+/* 연도 모드 배너 */
+.year-mode-banner { margin-bottom: 16px; }
+.banner-monthly {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: var(--primary);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 0.92rem;
+}
+.banner-annual {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    color: #065f46;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 0.92rem;
+}
+
+/* 월 그리드 */
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.month-tile {
+    padding: 13px 6px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    font-family: inherit;
+    color: var(--text);
+    line-height: 1.3;
+}
+.month-tile:hover:not([disabled]) { border-color: var(--primary); background: #eff6ff; }
+.month-tile.has-data  { background: #f0fdf4; border-color: var(--success); color: #065f46; }
+.month-tile.selected  { background: var(--primary); border-color: var(--primary); color: white !important; }
+.month-tile.future    { opacity: 0.35; cursor: default; }
+.month-tile[disabled] { cursor: default; }
+
+/* 공제율 뱃지 */
+.rate-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+/* 일괄 입력 그리드 (2열) */
+.bulk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.bulk-field label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 7px;
+    line-height: 1.4;
+}
+
+/* 월별 입력 현황 */
+.mh-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+.mh-row:last-child { border-bottom: none; }
+.mh-month   { font-weight: 800; font-size: 1.05rem; }
+.mh-detail  { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+.mh-actions { display: flex; gap: 8px; align-items: center; }
+.btn-edit {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: var(--primary-lt);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+.btn-edit:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* ---- Responsive ---- */
+@media (max-width: 560px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid .stat-card:last-child { grid-column: 1 / -1; }
+    .form-row        { grid-template-columns: 1fr; }
+    .bulk-grid       { grid-template-columns: 1fr; }
+    .month-grid      { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .month-tile      { padding: 11px 4px; font-size: 0.82rem; }
+    .refund-amount   { font-size: 2.1rem; }
+    .tax-big-amount  { font-size: 2.3rem; }
+    .nav-item   { font-size: 0.77rem; padding: 12px 3px; }
+    .chips-row  { gap: 5px; }
+    .chip       { font-size: 0.78rem; padding: 5px 10px; }
+}
