@@ -9,17 +9,35 @@ const STORE_KEY = 'dadTaxHelper_v3';  // 기존 설정(연봉·부양가족 등)
 
 function freshData() {
     return {
-        settings:     { name: '', annualSalary: 0, dependents: 1, year: 2026 },
+        settings: {
+            name: '', annualSalary: 0, dependents: 1, year: 2026,
+            fixedDeductions: {   // 매월 고정 공제 (설정에서 1회 입력)
+                union:    0,     // 노조회비
+                lunch:    0,     // 조식대
+                social:   0,     // 사회공헌
+                identity: 0,     // 신분보장기금
+            }
+        },
         monthlyRecords: {},   // 'YYYY-MM': { gross, overrides:{} }  ← 월급
-        monthlyBulk:  {},     // 'YYYY-MM': { credit, debit, market, transit, culture, medical, education, insurance }  ← 당해연도 월별 지출
-        annualBulk:   {},     // 'YYYY':    { credit, debit, ... }  ← 이전연도 연간 지출
+        monthlyBulk:  {},     // 'YYYY-MM': { credit, debit, ... }   ← 당해연도 월별 지출
+        annualBulk:   {},     // 'YYYY':    { credit, debit, ... }   ← 이전연도 연간 지출
     };
 }
 
 let D = (function load() {
     try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) return Object.assign(freshData(), JSON.parse(raw));
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            const fresh  = freshData();
+            // 중첩 settings 병합 (새 필드 fixedDeductions 유지)
+            if (parsed.settings) {
+                parsed.settings = Object.assign(fresh.settings, parsed.settings);
+                if (!parsed.settings.fixedDeductions)
+                    parsed.settings.fixedDeductions = fresh.settings.fixedDeductions;
+            }
+            return Object.assign(fresh, parsed);
+        }
     } catch (e) {}
     return freshData();
 })();
@@ -106,11 +124,17 @@ function 근로소득세액공제(산출세액, 총급여) {
 }
 
 /**
- * 월 실수령액 계산 (4대보험 + 소득세)
- * overrides: { pension, health, longterm, employ, incometax, localtax } (원 단위, 없으면 자동계산)
+ * 월 실수령액 계산 (4대보험 + 소득세 + 회사 고정·변동 공제)
+ * overrides: {
+ *   pension, health, longterm, employ, incometax, localtax  ← 4대보험·세금 (없으면 자동계산)
+ *   union, lunch, social, identity                          ← 고정 공제 (없으면 settings.fixedDeductions 사용)
+ *   loan, loanInt, other, healthAdj                         ← 변동 공제 (없으면 0)
+ * }  모두 원 단위
  */
 function 실수령액계산(월급여, 부양가족수, overrides = {}) {
-    const auto = {};
+    const fixed = D.settings.fixedDeductions || {};
+    const auto  = {};
+
     const pensionBase   = Math.min(월급여, 5_900_000);
     auto.pension    = Math.round(pensionBase * 0.045);
     auto.health     = Math.round(월급여 * 0.03545);
@@ -135,16 +159,37 @@ function 실수령액계산(월급여, 부양가족수, overrides = {}) {
     auto.incometax = Math.round(연간세액 / 12);
     auto.localtax  = Math.round(auto.incometax * 0.1);
 
+    // 고정 공제 (설정 기본값, override로 이번달만 변경 가능)
+    auto.union    = fixed.union    || 0;
+    auto.lunch    = fixed.lunch    || 0;
+    auto.social   = fixed.social   || 0;
+    auto.identity = fixed.identity || 0;
+
     const 국민연금  = overrides.pension   ?? auto.pension;
     const 건강보험  = overrides.health    ?? auto.health;
     const 장기요양  = overrides.longterm  ?? auto.longterm;
     const 고용보험  = overrides.employ    ?? auto.employ;
     const 월소득세  = overrides.incometax ?? auto.incometax;
     const 월지방세  = overrides.localtax  ?? auto.localtax;
-    const 총공제    = 국민연금 + 건강보험 + 장기요양 + 고용보험 + 월소득세 + 월지방세;
+    const 노조회비  = overrides.union     ?? auto.union;
+    const 조식대    = overrides.lunch     ?? auto.lunch;
+    const 사회공헌  = overrides.social    ?? auto.social;
+    const 신분보장  = overrides.identity  ?? auto.identity;
+    const 대출원금  = overrides.loan      || 0;
+    const 대출이자  = overrides.loanInt   || 0;
+    const 기타공제  = overrides.other     || 0;
+    const 건보정산  = overrides.healthAdj || 0;
+
+    const 기타합계  = 노조회비 + 조식대 + 사회공헌 + 신분보장 + 대출원금 + 대출이자 + 기타공제 + 건보정산;
+    const 총공제    = 국민연금 + 건강보험 + 장기요양 + 고용보험 + 월소득세 + 월지방세 + 기타합계;
     const 실수령액  = 월급여 - 총공제;
 
-    return { 월급여, 실수령액, 국민연금, 건강보험, 장기요양, 고용보험, 월소득세, 월지방세, 총공제, auto };
+    return {
+        월급여, 실수령액, 총공제,
+        국민연금, 건강보험, 장기요양, 고용보험, 월소득세, 월지방세,
+        노조회비, 조식대, 사회공헌, 신분보장, 대출원금, 대출이자, 기타공제, 건보정산, 기타합계,
+        auto,
+    };
 }
 
 /** 신용카드 소득공제 계산 */
@@ -443,7 +488,8 @@ function renderDashboard() {
     document.getElementById('statNet').textContent = 실수령 ? won(실수령) : '-';
 
     // 올해 총 지출
-    const 올해지출 = D.expenses.filter(e => e.date.startsWith(연도)).reduce((s, e) => s + e.amount, 0);
+    const exp지출 = getExpByType(연도);
+    const 올해지출 = Object.values(exp지출).reduce((s, v) => s + v, 0);
     document.getElementById('statExpense').textContent = 올해지출 > 0 ? won(올해지출) : '-';
 
     // 카드 달성률
@@ -534,24 +580,47 @@ function renderSalaryBreakdown(result, overrides) {
 
     const ovMark = (key) => overrides[key] != null
         ? `<span class="bk-override-badge">수정됨</span>` : '';
+    const deductRow = (label, val, key) => val > 0 || overrides[key] != null
+        ? `<div class="bk-row bk-deduct"><span class="bk-label">${label} ${ovMark(key)}</span><span class="bk-val${overrides[key] != null ? ' overridden' : ''}">-${won(val)}</span></div>`
+        : '';
 
     document.getElementById('salaryBreakdown').innerHTML = `
-        <div class="bk-row"><span class="bk-label">세전 월급</span><span class="bk-val">${won(result.월급여)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">국민연금 (4.5%) ${ovMark('pension')}</span><span class="bk-val${overrides.pension != null ? ' overridden' : ''}">-${won(result.국민연금)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">건강보험 (3.545%) ${ovMark('health')}</span><span class="bk-val${overrides.health != null ? ' overridden' : ''}">-${won(result.건강보험)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">장기요양보험 ${ovMark('longterm')}</span><span class="bk-val${overrides.longterm != null ? ' overridden' : ''}">-${won(result.장기요양)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">고용보험 (0.9%) ${ovMark('employ')}</span><span class="bk-val${overrides.employ != null ? ' overridden' : ''}">-${won(result.고용보험)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">소득세 ${ovMark('incometax')}</span><span class="bk-val${overrides.incometax != null ? ' overridden' : ''}">-${won(result.월소득세)}</span></div>
-        <div class="bk-row bk-deduct"><span class="bk-label">지방소득세 (10%) ${ovMark('localtax')}</span><span class="bk-val${overrides.localtax != null ? ' overridden' : ''}">-${won(result.월지방세)}</span></div>
+        <div class="bk-row"><span class="bk-label">세전 지급총액</span><span class="bk-val">${won(result.월급여)}</span></div>
+        <div class="bk-section-label">─ 4대보험</div>
+        ${deductRow('건강보험 (3.545%)',   result.건강보험, 'health')}
+        ${deductRow('장기요양보험',         result.장기요양, 'longterm')}
+        ${deductRow('국민연금 (4.5%)',      result.국민연금, 'pension')}
+        ${deductRow('고용보험 (0.9%)',      result.고용보험, 'employ')}
+        <div class="bk-section-label">─ 기타 공제</div>
+        ${deductRow('노조회비',    result.노조회비, 'union')}
+        ${deductRow('대출원금',    result.대출원금, 'loan')}
+        ${deductRow('대출이자',    result.대출이자, 'loanInt')}
+        ${deductRow('조식대',      result.조식대,   'lunch')}
+        ${deductRow('사회공헌',    result.사회공헌,  'social')}
+        ${deductRow('기타공제',    result.기타공제,  'other')}
+        ${deductRow('신분보장기금', result.신분보장, 'identity')}
+        ${deductRow('건강보험정산', result.건보정산, 'healthAdj')}
+        <div class="bk-section-label">─ 세금</div>
+        ${deductRow('소득세',      result.월소득세, 'incometax')}
+        ${deductRow('주민세 (10%)', result.월지방세, 'localtax')}
         <div class="bk-row bk-total"><span>💰 실수령액</span><span>${won(result.실수령액)}</span></div>`;
 
     // 직접수정 필드 초기값 세팅
+    const fd = D.settings.fixedDeductions || {};
     document.getElementById('ov_pension').value    = overrides.pension    ?? result.auto.pension;
     document.getElementById('ov_health').value     = overrides.health     ?? result.auto.health;
     document.getElementById('ov_longterm').value   = overrides.longterm   ?? result.auto.longterm;
     document.getElementById('ov_employ').value     = overrides.employ     ?? result.auto.employ;
     document.getElementById('ov_incometax').value  = overrides.incometax  ?? result.auto.incometax;
     document.getElementById('ov_localtax').value   = overrides.localtax   ?? result.auto.localtax;
+    document.getElementById('ov_union').value      = overrides.union      ?? (fd.union    || 0);
+    document.getElementById('ov_lunch').value      = overrides.lunch      ?? (fd.lunch    || 0);
+    document.getElementById('ov_social').value     = overrides.social     ?? (fd.social   || 0);
+    document.getElementById('ov_identity').value   = overrides.identity   ?? (fd.identity || 0);
+    document.getElementById('ov_loan').value       = overrides.loan       ?? 0;
+    document.getElementById('ov_loanInt').value    = overrides.loanInt    ?? 0;
+    document.getElementById('ov_other').value      = overrides.other      ?? 0;
+    document.getElementById('ov_healthAdj').value  = overrides.healthAdj  ?? 0;
 }
 
 function applyOverride() {
@@ -563,6 +632,14 @@ function applyOverride() {
         employ:    parseInt(document.getElementById('ov_employ').value)    || undefined,
         incometax: parseInt(document.getElementById('ov_incometax').value) || undefined,
         localtax:  parseInt(document.getElementById('ov_localtax').value)  || undefined,
+        union:     parseInt(document.getElementById('ov_union').value)     || undefined,
+        lunch:     parseInt(document.getElementById('ov_lunch').value)     || undefined,
+        social:    parseInt(document.getElementById('ov_social').value)    || undefined,
+        identity:  parseInt(document.getElementById('ov_identity').value)  || undefined,
+        loan:      parseInt(document.getElementById('ov_loan').value)      || undefined,
+        loanInt:   parseInt(document.getElementById('ov_loanInt').value)   || undefined,
+        other:     parseInt(document.getElementById('ov_other').value)     || undefined,
+        healthAdj: parseInt(document.getElementById('ov_healthAdj').value) || undefined,
     };
     // undefined 제거
     Object.keys(ov).forEach(k => ov[k] === undefined && delete ov[k]);
@@ -1008,12 +1085,17 @@ function renderTaxAdvice(r) {
 // ==================== 설정 모달 ====================
 
 function openSettings() {
-    const s = D.settings;
-    document.getElementById('setName').value      = s.name || '';
+    const s  = D.settings;
+    const fd = s.fixedDeductions || {};
+    document.getElementById('setName').value       = s.name || '';
     setManWon('setAnnual', s.annualSalary);
     updatePreview('setAnnual');
     document.getElementById('setDependents').value = s.dependents || 1;
-    document.getElementById('setYear').value      = String(s.year || 2026);
+    document.getElementById('setYear').value       = String(s.year || 2026);
+    document.getElementById('set_union').value     = fd.union    || '';
+    document.getElementById('set_lunch').value     = fd.lunch    || '';
+    document.getElementById('set_social').value    = fd.social   || '';
+    document.getElementById('set_identity').value  = fd.identity || '';
     document.getElementById('settingsModal').classList.add('open');
 }
 function closeSettings() {
@@ -1024,9 +1106,15 @@ function saveSettings() {
     D.settings.annualSalary = getManWon('setAnnual');
     D.settings.dependents   = parseInt(document.getElementById('setDependents').value) || 1;
     D.settings.year         = parseInt(document.getElementById('setYear').value) || 2026;
+    if (!D.settings.fixedDeductions) D.settings.fixedDeductions = {};
+    D.settings.fixedDeductions.union    = parseInt(document.getElementById('set_union').value)    || 0;
+    D.settings.fixedDeductions.lunch    = parseInt(document.getElementById('set_lunch').value)    || 0;
+    D.settings.fixedDeductions.social   = parseInt(document.getElementById('set_social').value)   || 0;
+    D.settings.fixedDeductions.identity = parseInt(document.getElementById('set_identity').value) || 0;
     save();
     closeSettings();
     renderDashboard();
+    renderSalaryHistory();
 }
 
 // ==================== 유틸 ====================

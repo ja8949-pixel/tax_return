@@ -435,7 +435,7 @@ body {
 .bk-row {
     display: flex;
     justify-content: space-between;
-    padding: 11px 0;
+    padding: 9px 0;
     border-bottom: 1px solid var(--border);
     font-size: 0.95rem;
 }
@@ -461,6 +461,16 @@ body {
     border-radius: 4px;
     margin-left: 6px;
     font-weight: 700;
+}
+.bk-section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-lt);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 0 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
 }
 
 /* ---- Manual Override ---- */
@@ -490,6 +500,14 @@ body {
     color: var(--muted);
     margin-bottom: 14px;
     line-height: 1.55;
+}
+.override-group-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary-lt);
+    margin: 12px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
 }
 
 /* ---- Salary History ---- */

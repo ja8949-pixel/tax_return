@@ -131,34 +131,77 @@
                         📝 급여명세서와 금액이 다른 경우 직접 수정 ▼
                     </button>
                     <div id="overrideFields" class="override-fields" style="display:none">
-                        <p class="override-desc">실제 급여명세서의 공제액을 입력하면 더 정확하게 계산됩니다.</p>
+                        <p class="override-desc">실제 급여명세서의 공제액을 입력하면 더 정확하게 계산됩니다.<br>노조회비·조식대 등 고정 공제는 ⚙️ 설정에서 변경하고, 이번달만 다른 경우 여기서 수정하세요.</p>
+                        <div class="override-group-label">4대보험</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">건강보험 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_health" placeholder="자동 계산됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">장기요양보험 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_longterm" placeholder="자동 계산됨">
+                            </div>
+                        </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label-sm">국민연금 (원)</label>
                                 <input type="number" class="form-input form-input-sm" id="ov_pension" placeholder="자동 계산됨">
                             </div>
                             <div class="form-group">
-                                <label class="form-label-sm">건강보험 (원)</label>
-                                <input type="number" class="form-input form-input-sm" id="ov_health" placeholder="자동 계산됨">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label-sm">장기요양보험 (원)</label>
-                                <input type="number" class="form-input form-input-sm" id="ov_longterm" placeholder="자동 계산됨">
-                            </div>
-                            <div class="form-group">
                                 <label class="form-label-sm">고용보험 (원)</label>
                                 <input type="number" class="form-input form-input-sm" id="ov_employ" placeholder="자동 계산됨">
                             </div>
                         </div>
+                        <div class="override-group-label">기타 공제 (이번달만 다른 경우)</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">노조회비 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_union" placeholder="설정값 적용됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">대출원금 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_loan" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">대출이자 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_loanInt" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">조식대 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_lunch" placeholder="설정값 적용됨">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">사회공헌 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_social" placeholder="설정값 적용됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">기타공제 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_other" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label-sm">신분보장기금 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_identity" placeholder="설정값 적용됨">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-sm">건강보험정산 (원)</label>
+                                <input type="number" class="form-input form-input-sm" id="ov_healthAdj" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="override-group-label">세금</div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label-sm">소득세 (원)</label>
                                 <input type="number" class="form-input form-input-sm" id="ov_incometax" placeholder="자동 계산됨">
                             </div>
                             <div class="form-group">
-                                <label class="form-label-sm">지방소득세 (원)</label>
+                                <label class="form-label-sm">주민세 (원)</label>
                                 <input type="number" class="form-input form-input-sm" id="ov_localtax" placeholder="자동 계산됨">
                             </div>
                         </div>
@@ -457,6 +500,31 @@
                         <option value="2025">2025년</option>
                         <option value="2024">2024년</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">회사 고정 공제 <span class="label-hint">(매월 자동 적용)</span></label>
+                    <p class="override-desc" style="margin-top:4px">급여명세서에서 매월 같은 금액이 공제되는 항목을 입력하세요.</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label-sm">노조회비 (원)</label>
+                            <input type="number" class="form-input form-input-sm" id="set_union" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-sm">조식대 (원)</label>
+                            <input type="number" class="form-input form-input-sm" id="set_lunch" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label-sm">사회공헌 (원)</label>
+                            <input type="number" class="form-input form-input-sm" id="set_social" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-sm">신분보장기금 (원)</label>
+                            <input type="number" class="form-input form-input-sm" id="set_identity" placeholder="0">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
